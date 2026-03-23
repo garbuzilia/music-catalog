@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="filters">
+    <form method="get" action="/">
+        <label>Жанр:
+            <select name="genre_id" onchange="this.form.submit()">
+                <option value="">— Все жанры —</option>
+                {% for g in all_genres %}
+                <option value="{{ g.id }}" {% if genre_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Исполнитель:
+            <select name="artist_id" onchange="this.form.submit()">
+                <option value="">— Все исполнители —</option>
+                {% for a in all_artists %}
+                <option value="{{ a.id }}" {% if artist_id == a.id %}selected{% endif %}>{{ a.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% if genre_id or artist_id %}
+        <a href="/" class="btn-clear">✕ Сбросить</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="album-grid">
+    {% if albums %}
+        {% for alb in albums %}
+        <article class="album-card">
+            <a href="/album/{{ alb.id }}" class="cover-link">
+                <img src="{{ alb.cover_url or 'https://via.placeholder.com/300x300?text=No+Cover' }}"
+                     alt="{{ alb.title }}" class="cover">
+            </a>
+            <div class="card-info">
+                <h3 class="card-title"><a href="/album/{{ alb.id }}">{{ alb.title }}</a></h3>
+                <p class="card-artist">{{ alb.artist_name }}</p>
+                <p class="card-year">{{ alb.release_year }}</p>
+                <div class="card-genres">
+                    {% for g in alb.genres %}<span class="tag">{{ g }}</span>{% endfor %}
+                </div>
+                <div class="card-footer">
+                    <span class="rating">⭐ {{ alb.rating }}</span>
+                    <div class="card-actions">
+                        {% if user %}
+                        <button class="btn-fav {% if alb.is_favorite %}active{% endif %}"
+                                onclick="toggleFav(this, {{ alb.id }})"
+                                title="{% if alb.is_favorite %}Убрать из избранного{% else %}В избранное{% endif %}">
+                            {% if alb.is_favorite %}♥{% else %}♡{% endif %}
+                        </button>
+                        <a href="{{ alb.download_url or '#' }}" class="btn-download">Скачать</a>
+                        {% else %}
+                        <a href="/login" class="btn-download btn-download-locked">🔒 Войти</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <p class="empty">Альбомы не найдены.</p>
+    {% endif %}
+</section>
+
+{% if total_pages > 1 %}
+<nav class="pagination">
+    {% if page > 1 %}
+    <a href="?page={{ page-1 }}&genre_id={{ genre_id or '' }}&artist_id={{ artist_id or '' }}" class="page-btn">← Назад</a>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+    <a href="?page={{ p }}&genre_id={{ genre_id or '' }}&artist_id={{ artist_id or '' }}"
+       class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="?page={{ page+1 }}&genre_id={{ genre_id or '' }}&artist_id={{ artist_id or '' }}" class="page-btn">Вперёд →</a>
+    {% endif %}
+</nav>
+{% endif %}
+
+<script>
+function toggleFav(btn, albumId) {
+    fetch('/favorites/toggle/' + albumId, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'added') {
+                btn.textContent = '♥';
+                btn.classList.add('active');
+                btn.title = 'Убрать из избранного';
+            } else {
+                btn.textContent = '♡';
+                btn.classList.remove('active');
+                btn.title = 'В избранное';
+            }
+        });
+}
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,27 @@
+[Unit]
+Description=GRB Music Catalog DEV (Flask)
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/music_catalog_dev
+ExecStart=/usr/bin/python3 /opt/music_catalog_dev/app.py
+Restart=on-failure
+RestartSec=5
+Environment="FLASK_ENV=development"
+Environment="FLASK_APP=app.py"
+Environment="CONTOUR=dev"
+Environment="PER_PAGE=4"
+Environment="PORT=5001"
+Environment="DB_NAME=music_catalog_dev"
+Environment="DB_USER=music_user"
+Environment="DB_PASS=music_pass"
+Environment="DB_HOST=localhost"
+Environment="DB_PORT=5432"
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=music_catalog_dev
+
+[Install]
+WantedBy=multi-user.target

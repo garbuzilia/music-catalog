@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-wrap">
+    <div class="auth-box">
+
+        <div class="auth-tabs">
+            <a href="/login"    class="auth-tab {% if mode == 'login'    %}active{% endif %}">Вход</a>
+            <a href="/register" class="auth-tab {% if mode == 'register' %}active{% endif %}">Регистрация</a>
+        </div>
+
+        {% if error %}
+        <div class="auth-error">{{ error }}</div>
+        {% endif %}
+
+        {% if mode == "login" %}
+        <form method="post" action="/login" class="auth-form">
+            <input name="username" type="text"     placeholder="Логин"  required autofocus>
+            <input name="password" type="password" placeholder="Пароль" required>
+            <button type="submit">Войти</button>
+        </form>
+
+        {% else %}
+        <form method="post" action="/register" class="auth-form">
+            <input name="username" type="text"     placeholder="Логин"           required autofocus>
+            <input name="password" type="password" placeholder="Пароль"          required>
+            <input name="confirm"  type="password" placeholder="Повторите пароль" required>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
+

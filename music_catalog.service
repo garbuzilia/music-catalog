@@ -1,0 +1,38 @@
+[Unit]
+Description=GRB Music Catalog (Flask)
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/music_catalog
+
+# Команда запуска
+ExecStart=/usr/bin/python3 /opt/music_catalog/app.py
+
+# Автоматически перезапускать при падении
+Restart=on-failure
+RestartSec=5
+
+# ── Переменные окружения ───────────────────────────────────────────────────────
+# DB_NAME переопределяется через drop-in файл
+# /etc/systemd/system/music_catalog.service.d/db_env.conf
+# который создаётся в стадии deploy пайплайна.
+# Дефолт — prod база.
+Environment="FLASK_ENV=production"
+Environment="FLASK_APP=app.py"
+Environment="CONTOUR=prod"
+Environment="PER_PAGE=8"
+Environment="DB_NAME=music_catalog_prod"
+Environment="DB_USER=music_user"
+Environment="DB_PASS=music_pass"
+Environment="DB_HOST=localhost"
+Environment="DB_PORT=5432"
+
+# Логи
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=music_catalog
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="admin-title">Состояние миграций</h2>
+
+<!-- ─── Контур ─── -->
+<div class="mig-env">
+    <span class="mig-env-label">База:</span> <code>{{ db_name }}</code>
+    <span class="mig-env-label" style="margin-left:1.5rem">Контур:</span>
+    <span class="env-badge env-{{ contour }}">{{ contour | upper }}</span>
+</div>
+
+<!-- ─── История Flyway ─── -->
+<h3 class="admin-subtitle">История миграций (flyway_schema_history)</h3>
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Версия</th>
+            <th>Описание</th>
+            <th>Тип</th>
+            <th>Применена</th>
+            <th>Статус</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in history %}
+        <tr>
+            <td><code>{{ row.version or '—' }}</code></td>
+            <td>{{ row.description }}</td>
+            <td><span class="mig-type mig-type-{{ row.type | lower }}">{{ row.type }}</span></td>
+            <td>{{ row.installed_on.strftime('%Y-%m-%d %H:%M') if row.installed_on else '—' }}</td>
+            <td>
+                {% if row.success %}
+                <span class="mig-ok">✓ OK</span>
+                {% else %}
+                <span class="mig-fail">✗ FAILED</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- ─── Колонки albums ─── -->
+<h3 class="admin-subtitle">Структура таблицы albums</h3>
+<table class="admin-table">
+    <thead>
+        <tr><th>Колонка</th><th>Тип</th></tr>
+    </thead>
+    <tbody>
+        {% for col in columns %}
+        <tr>
+            <td><code>{{ col.column_name }}</code></td>
+            <td>{{ col.data_type }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="/admin" class="btn-back" style="display:inline-block;margin-top:1rem">← Назад в админку</a>
+
+{% endblock %}

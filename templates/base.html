@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRB Music</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="/" class="logo">GRB Music</a>
+        <div class="header-right">
+            <form class="search-form" action="/search" method="get">
+                <input type="text" name="q" placeholder="Поиск альбомов…"
+                       value="{{ request.args.get('q', '') }}">
+                <button type="submit">Найти</button>
+            </form>
+
+            {% if user %}
+                {% if user.role != 'admin' %}
+                <a href="/favorites" class="btn-header btn-header-outline">{{ user.username }}</a>
+                {% endif %}
+                {% if user.role == 'admin' %}
+                <a href="/admin" class="btn-header">Админ</a>
+                {% endif %}
+                <a href="/logout" class="btn-header btn-header-outline">Выйти</a>
+            {% else %}
+                <a href="/login" class="btn-header">Войти</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>Лабораторная работа #3
+    {% if contour != 'prod' %}
+    <span class="env-badge env-{{ contour }}">{{ contour | upper }}</span>
+    {% endif %}
+    </p>
+</footer>
+
+</body>
+</html>
+
